@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>喵栖 · 猫爬架商店</title>
+    <style>
+        /* ========== 基础重置 ========== */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body {
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+            background: #FFF8F3;
+            color: #2D2D2D;
+            -webkit-font-smoothing: antialiased;
+            overflow: hidden;
+            height: 100%;
+            width: 100%;
+        }
+        :root {
+            --primary: #FF7A3D;
+            --primary-light: #FF9A6A;
+            --primary-dark: #E86120;
+            --bg: #FFF8F3;
+            --card: #FFFFFF;
+            --text: #2D2D2D;
+            --text-light: #8E8E93;
+            --shadow: 0 2px 16px rgba(255, 122, 61, 0.10);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --tab-height: 70px;
+        }
+
+        /* ========== 手机外壳容器 ========== */
+        .phone-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            background: #F0E8E0;
+        }
+        .phone-frame {
+            width: 393px;
+            height: 852px;
+            background: var(--bg);
+            border-radius: 44px;
+            box-shadow: 0 0 0 6px #3A3A3C, 0 0 0 10px #1C1C1E, 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+        /* 刘海 */
+        .notch {
+            width: 150px;
+            height: 30px;
+            background: #1C1C1E;
+            border-radius: 0 0 18px 18px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 100;
+            flex-shrink: 0;
+        }
+
+        /* ========== 主内容区 ========== */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 10px;
+        }
+        .main-content::-webkit-scrollbar { display: none; }
+
+        /* 页面容器 */
+        .page {
+            display: none;
+            padding: 0 16px 16px;
+            animation: fadeUp 0.35s ease-out;
+        }
+        .page.active { display: block; }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ========== 首页 ========== */
+        .home-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 4px 0 12px;
+        }
+        .home-logo {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .home-logo span { font-size: 24px; }
+        .home-actions {
+            display: flex;
+            gap: 14px;
+            font-size: 20px;
+            color: var(--text-light);
+        }
+
+        .search-bar {
+            background: var(--card);
+            border-radius: 24px;
+            padding: 10px 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: var(--shadow);
+            margin-bottom: 16px;
+            font-size: 14px;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: box-shadow 0.3s;
+        }
+        .search-bar:active { box-shadow: 0 2px 8px rgba(255,122,61,0.15); }
+
+        /* Banner */
+        .banner {
+            border-radius: var(--radius);
+            overflow: hidden;
+            margin-bottom: 18px;
+            position: relative;
+            aspect-ratio: 16 / 9;
+            background: linear-gradient(135deg, #FF7A3D, #FFB347);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 20px rgba(255,122,61,0.25);
+        }
+        .banner-content {
+            text-align: center;
+            color: #fff;
+            padding: 20px;
+        }
+        .banner-content h2 {
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 6px;
+            letter-spacing: 1px;
+        }
+        .banner-content p {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 14px;
+        }
+        .banner-tag {
+            display: inline-block;
+            background: rgba(255,255,255,0.25);
+            padding: 6px 20px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            backdrop-filter: blur(4px);
+        }
+        .banner-dots {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 6px;
+        }
+        .banner-dots .dot {
+            width: 6px; height: 6px;
+            border-radius: 3px;
+            background: rgba(255,255,255,0.5);
+            transition: all 0.3s;
+        }
+        .banner-dots .dot.active { width: 18px; background: #fff; }
+
+        /* 分类入口 */
+        .categories {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding: 0 4px;
+        }
+        .cat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--text);
+            font-weight: 500;
+        }
+        .cat-icon {
+            width: 52px; height: 52px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            background: var(--card);
+            box-shadow: 0 2px 12px rgba(255,122,61,0.08);
+            transition: transform 0.2s;
+        }
+        .cat-item:active .cat-icon { transform: scale(0.92); }
+
+        /* 标题行 */
+        .section-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .section-title h3 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+        .section-title a {
+            font-size: 13px;
+            color: var(--text-light);
+            text-decoration: none;
+        }
+
+        /* 商品卡片 */
+        .product-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .product-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .product-card:active { transform: scale(0.98); box-shadow: 0 1px 8px rgba(255,122,61,0.08); }
+
+        .product-img {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            background: linear-gradient(145deg, #f5ede8, #e8ddd6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            position: relative;
+        }
+        .product-img .badge {
+            position: absolute;
+            top: 8px; left: 8px;
+            background: var(--primary);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 12px;
+        }
+        .product-info {
+            padding: 10px 12px 14px;
+        }
+        .product-info h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            line-height: 1.3;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .product-info .price {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+        .product-info .price small {
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .product-info .old-price {
+            font-size: 12px;
+            color: var(--text-light);
+            text-decoration: line-through;
+            margin-left: 6px;
+        }
+        .product-info .sold {
+            font-size: 11px;
+            color: var(--text-light);
+            margin-top: 2px;
+        }
+        .product-info .stars {
+            color: #FFB347;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        .hot-row {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 20px;
+            -webkit-overflow-scrolling: touch;
+        }
+        .hot-row::-webkit-scrollbar { display: none; }
+        .hot-item {
+            flex-shrink: 0;
+            width: 130px;
+            background: var(--card);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+        .hot-item .product-img { aspect-ratio: 1 / 1; font-size: 36px; }
+        .hot-item .product-info { padding: 8px 10px 10px; }
+        .hot-item .product-info h4 { font-size: 13px; }
+        .hot-item .price { font-size: 15px; }
+
+        /* ========== 分类页 ========== */
+        .category-tabs {
+            display: flex;
+            gap: 8px;
+            padding: 4px 0 16px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .category-tabs::-webkit-scrollbar { display: none; }
+        .cat-tab {
+            flex-shrink: 0;
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            background: var(--card);
+            color: var(--text-light);
+            box-shadow: 0 1px 6px rgba(0,0,0,0.04);
+            transition: all 0.25s;
+            cursor: pointer;
+            border: none;
+        }
+        .cat-tab.active {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(255,122,61,0.3);
+        }
+        .cat-tab:active { transform: scale(0.95); }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        /* ========== 购物车 ========== */
+        .cart-empty {
+            text-align: center;
+            padding: 60px 0;
+            color: var(--text-light);
+        }
+        .cart-empty .big-icon { font-size: 60px; margin-bottom: 12px; opacity: 0.5; }
+        .cart-empty p { font-size: 15px; margin-bottom: 16px; }
+        .btn-primary {
+            display: inline-block;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 10px 28px;
+            border-radius: 24px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s;
+            box-shadow: 0 4px 14px rgba(255,122,61,0.3);
+        }
+        .btn-primary:active { transform: scale(0.96); box-shadow: 0 2px 8px rgba(255,122,61,0.2); }
+
+        .cart-item {
+            display: flex;
+            gap: 12px;
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 10px;
+            align-items: center;
+            position: relative;
+        }
+        .cart-item-img {
+            width: 72px; height: 72px;
+            border-radius: var(--radius-sm);
+            background: linear-gradient(145deg, #f5ede8, #e8ddd6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            flex-shrink: 0;
+        }
+        .cart-item-info { flex: 1; }
+        .cart-item-info h4 { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+        .cart-item-info .price { font-size: 16px; font-weight: 800; color: var(--primary); }
+        .cart-item-qty {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 6px;
+        }
+        .qty-btn {
+            width: 26px; height: 26px;
+            border-radius: 50%;
+            border: 1px solid #ddd;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text);
+            cursor: pointer;
+        }
+        .qty-btn:active { background: #f5f5f5; }
+        .qty-num { font-size: 15px; font-weight: 600; min-width: 20px; text-align: center; }
+
+        .cart-summary {
+            position: sticky;
+            bottom: 0;
+            background: var(--card);
+            border-radius: var(--radius) var(--radius) 0 0;
+            padding: 14px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 -2px 16px rgba(0,0,0,0.05);
+            margin: 0 -16px;
+            padding: 14px 16px calc(14px + constant(safe-area-inset-bottom));
+            padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+        }
+        .cart-summary .total { font-size: 16px; font-weight: 600; }
+        .cart-summary .total strong { color: var(--primary); font-size: 20px; }
+
+        /* ========== 我的 ========== */
+        .profile-card {
+            background: linear-gradient(135deg, #FF7A3D, #FFB347);
+            border-radius: var(--radius);
+            padding: 20px;
+            color: #fff;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 20px rgba(255,122,61,0.2);
+        }
+        .profile-card .avatar {
+            width: 56px; height: 56px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+        .profile-card h3 { font-size: 18px; font-weight: 700; }
+        .profile-card p { font-size: 13px; opacity: 0.85; }
+
+        .menu-list {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        .menu-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            border-bottom: 1px solid #f5f0eb;
+            font-size: 15px;
+            font-weight: 500;
+        }
+        .menu-item:last-child { border-bottom: none; }
+        .menu-item .left { display: flex; align-items: center; gap: 12px; }
+        .menu-item .left .icon { font-size: 20px; }
+        .menu-item .arrow { color: var(--text-light); font-size: 14px; }
+
+        /* ========== 底部导航 ========== */
+        .bottom-tabs {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background: var(--card);
+            border-top: 1px solid #f0ebe6;
+            padding: 6px 0 max(6px, constant(safe-area-inset-bottom));
+            padding: 6px 0 max(6px, env(safe-area-inset-bottom));
+            flex-shrink: 0;
+            height: var(--tab-height);
+            box-shadow: 0 -1px 10px rgba(0,0,0,0.03);
+        }
+        .tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            font-size: 10px;
+            color: var(--text-light);
+            cursor: pointer;
+            transition: color 0.2s;
+            border: none;
+            background: none;
+            padding: 4px 12px;
+            position: relative;
+        }
+        .tab-item .tab-icon { font-size: 22px; transition: transform 0.2s; }
+        .tab-item.active { color: var(--primary); }
+        .tab-item.active .tab-icon { transform: scale(1.1); }
+        .tab-item .badge-num {
+            position: absolute;
+            top: 0; right: 4px;
+            background: #FF3B30;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            min-width: 16px; height: 16px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4px;
+        }
+
+        /* ========== Toast ========== */
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            background: rgba(0,0,0,0.78);
+            color: #fff;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            z-index: 999;
+            backdrop-filter: blur(8px);
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        /* ========== 响应式 ========== */
+        @media (max-width: 430px) {
+            .phone-wrapper {
+                padding: 0;
+                background: var(--bg);
+                min-height: 100vh;
+            }
+            .phone-frame {
+                width: 100%;
+                height: 100vh;
+                border-radius: 0;
+                box-shadow: none;
+            }
+            .notch { display: none; }
+        }
+        @media (min-width: 431px) and (max-width: 800px) {
+            .phone-frame {
+                width: 100%;
+                max-width: 420px;
+                height: 90vh;
+                max-height: 820px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="phone-wrapper">
+    <div class="phone-frame">
+        <!-- 刘海 -->
+        <div class="notch"></div>
+
+        <!-- 主内容 -->
+        <div class="main-content" id="mainContent">
+
+            <!-- ====== 首页 ====== -->
+            <div class="page active" id="page-home">
+                <div class="home-header">
+                    <div class="home-logo"><span>🐱</span>喵栖</div>
+                    <div class="home-actions">
+                        <span>🔔</span>
+                        <span>💬</span>
+                    </div>
+                </div>
+
+                <div class="search-bar" onclick="showToast('🔍 搜搜你想要的小猫城堡～')">
+                    <span>🔍</span> 搜索猫爬架、猫窝、猫玩具...
+                </div>
+
+                <div class="banner" onclick="showToast('🔥 新品首发，限时折扣中！')">
+                    <div class="banner-content">
+                        <h2>夏日喵乐园</h2>
+                        <p>全系猫爬架 8 折起 · 满 300 包邮</p>
+                        <span class="banner-tag">限时特惠 🎉</span>
+                    </div>
+                    <div class="banner-dots">
+                        <span class="dot active"></span>
+                        <span class="dot"></span>
+                        <span class="dot"></span>
+                    </div>
+                </div>
+
+                <div class="categories">
+                    <div class="cat-item" onclick="switchTab(1)">
+                        <div class="cat-icon">🏰</div>
+                        <span>猫爬架</span>
+                    </div>
+                    <div class="cat-item" onclick="switchTab(1)">
+                        <div class="cat-icon">🛏️</div>
+                        <span>猫窝</span>
+                    </div>
+                    <div class="cat-item" onclick="switchTab(1)">
+                        <div class="cat-icon">🧶</div>
+                        <span>猫玩具</span>
+                    </div>
+                    <div class="cat-item" onclick="switchTab(1)">
+                        <div class="cat-icon">🍽️</div>
+                        <span>猫碗</span>
+                    </div>
+                    <div class="cat-item" onclick="switchTab(1)">
+                        <div class="cat-icon">🎒</div>
+                        <span>出行</span>
+                    </div>
+                </div>
+
+                <div class="section-title">
+                    <h3>🔥 热卖爆款</h3>
+                    <a href="#" onclick="switchTab(1)">查看全部 →</a>
+                </div>
+                <div class="product-grid">
+                    <div class="product-card" onclick="showToast('📦 即将跳转商品详情页')">
+                        <div class="product-img">
+                            🏯
+                            <span class="badge">HOT</span>
+                        </div>
+                        <div class="product-info">
+                            <h4>云境·通天猫爬架 2.4m</h4>
+                            <div class="stars">⭐⭐⭐⭐⭐</div>
+                            <div><span class="price">¥398</span><span class="old-price">¥598</span></div>
+                            <div class="sold">已售 2.3k</div>
+                        </div>
+                    </div>
+                    <div class="product-card" onclick="showToast('📦 即将跳转商品详情页')">
+                        <div class="product-img">🌿</div>
+                        <div class="product-info">
+                            <h4>森屿·实木猫爬架 落地款</h4>
+                            <div class="stars">⭐⭐⭐⭐</div>
+                            <div><span class="price">¥268</span><span class="old-price">¥368</span></div>
+                            <div class="sold">已售 1.8k</div>
+                        </div>
+                    </div>
+                    <div class="product-card" onclick="showToast('📦 即将跳转商品详情页')">
+                        <div class="product-img">
+                            🛸
+                            <span class="badge">新品</span>
+                        </div>
+                        <div class="product-info">
+                            <h4>飞碟猫窝 悬挂式太空舱</h4>
+                            <div class="stars">⭐⭐⭐⭐⭐</div>
+                            <div><span class="price">¥158</span></div>
+                            <div class="sold">已售 986</div>
+                        </div>
+                    </div>
+                    <div class="product-card" onclick="showToast('📦 即将跳转商品详情页')">
+                        <div class="product-img">🐾</div>
+                        <div class="product-info">
+                            <h4>爪印·剑麻柱猫爬架 小型</h4>
+                            <div class="stars">⭐⭐⭐⭐</div>
+                            <div><span class="price">¥128</span><span class="old-price">¥178</span></div>
+                            <div class="sold">已售 3.1k</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-title">
+                    <h3>✨ 为你推荐</h3>
+                </div>
+                <div class="hot-row">
+                    <div class="hot-item" onclick="showToast('📦 即将跳转商品详情页')">
+                        <div class="product-img">🏕️</div>
+                        <div class="product-info">
+                            <h4>露营猫帐篷 折叠款</h4>
+                            <div><span class="price">¥89</span></div>
+                        </div>
+                    </div>
+                    <div class="hot-item" onclick="showToast('📦 即将跳转商品详情页')">
+                        <div class="product-img">🎠</div>
+                        <div class="product-info">
+                            <h4>旋转逗猫棒 电动</h4>
+                            <div><span class="price">¥49</span></div>
+                        </div>
+                    </div>
+                    <div class="hot-item" onclick="showToast('📦 即将跳转商品详情页')">
+                        <div class="product-img">🪟</div>
+                        <div class="product-info">
+                            <h4>吸盘吊床 晒太阳款</h4>
+                            <div><span class="price">¥68</span></div>
+                        </div>
+                    </div>
+                    <div class="hot-item" onclick="showToast('📦 即将跳转商品详情页')">
+                        <div class="product-img">🧺</div>
+                        <div class="product-info">
+                            <h4>猫抓板窝 两用型</h4>
+                            <div><span class="price">¥39</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== 分类页 ====== -->
+            <div class="page" id="page-category">
+                <div style="padding: 4px 0 6px;">
+                    <div class="home-logo" style="font-size:20px;"><span>📂</span>全部商品</div>
+                </div>
+
+                <div class="category-tabs">
+                    <button class="cat-tab active">✨ 全部</button>
+                    <button class="cat-tab">🏰 猫爬架</button>
+                    <button class="cat-tab">🛏️ 猫窝</button>
+                    <button class="cat-tab">🧶 猫玩具</button>
+                    <button class="cat-tab">🍽️ 猫碗</button>
+                    <button class="cat-tab">🎒 出行</button>
+                </div>
+
+                <div class="category-grid">
+                    <div class="product-card" onclick="showToast('📦 即将跳转商品详情页')">
+                        <div class="product-img">🏯 <span class="badge">HOT</span></div>
+                        <div class="product-info">
+                            <h4>云境·通天猫爬架 2.4m</h4>
+                            <div><span class="price">¥398</span><span class="old-price">¥598</span></div>
+                        </div>
+                    </div>
+                    <div class="product-card" onclick="showToast('📦 即将跳转商品详情页')">
+                        <div class="product-img">🌿</div>
+                        <div class="product-info">
+                            <h4>森屿·实木猫爬架 落地款</h4>
+                            <div><span class="price">¥268</span><span class="old-price">¥368</span></div>
+                        </div>
+                    </div>
+                    <div class="product-card" onclick="showToast('📦 即将跳转商品详情页')">
+                        <div class="product-img">🛸 <span class="badge">新品</span></div>
+                        <div class="product-info">
+                            <h4>飞碟猫窝 悬挂式太空舱</h4>
+                            <div><span class="price">¥158</span></div>
+                        </div>
+                    </div>
+                    <div class="product-card" onclick="showToast('📦 即将跳转商品详情页')">
+                        <div class="product-img">🐾</div>
+                        <div class="product-info">
+                            <h4>爪印·剑麻柱猫爬架 小型</h4>
+                            <div><span class="price">¥128</span><span class="old-price">¥178</span></div>
+                        </div>
+                    </div>
+                    <div class="product-card" onclick="showToast('📦 即将跳转商品详情页')">
+                        <div class="product-img">🏕️</div>
+                        <div class="product-info">
+                            <h4>露营猫帐篷 折叠款</h4>
+                            <div><span class="price">¥89</span></div>
+                        </div>
+                    </div>
+                    <div class="product-card" onclick="showToast('📦 即将跳转商品详情页')">
+                        <div class="product-img">🪟</div>
+                        <div class="product-info">
+                            <h4>吸盘吊床 晒太阳款</h4>
+                            <div><span class="price">¥68</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== 购物车页 ====== -->
+            <div class="page" id="page-cart">
+                <div style="padding: 4px 0 6px;">
+                    <div class="home-logo" style="font-size:20px;"><span>🛒</span>购物车</div>
+                </div>
+
+                <div id="cart-content">
+                    <div class="cart-empty">
+                        <div class="big-icon">🛒</div>
+                        <p>购物车空空的，去给毛孩子挑个礼物吧 🐱</p>
+                        <button class="btn-primary" onclick="addDemoCart()">随便加几个看看</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ====== 我的页 ====== -->
+            <div class="page" id="page-profile">
+                <div style="padding: 4px 0 6px;">
+                    <div class="home-logo" style="font-size:20px;"><span>👤</span>我的</div>
+                </div>
+
+                <div class="profile-card">
+                    <div class="avatar">🐱</div>
+                    <h3>喵栖小店长</h3>
+                    <p>会员等级 · 金牌卖家 ⭐</p>
+                    <p style="margin-top:4px;">已服务 1,286 位猫主子</p>
+                </div>
+
+                <div class="menu-list">
+                    <div class="menu-item"><div class="left"><span class="icon">📋</span>全部订单</div><span class="arrow">›</span></div>
+                    <div class="menu-item"><div class="left"><span class="icon">❤️</span>我的收藏</div><span class="arrow">›</span></div>
+                    <div class="menu-item"><div class="left"><span class="icon">📍</span>我的地址</div><span class="arrow">›</span></div>
+                    <div class="menu-item"><div class="left"><span class="icon">💳</span>优惠券 <span style="color:var(--primary);font-weight:700;margin-left:4px;">3张</span></div><span class="arrow">›</span></div>
+                    <div class="menu-item"><div class="left"><span class="icon">🎯</span>客服中心</div><span class="arrow">›</span></div>
+                    <div class="menu-item"><div class="left"><span class="icon">⚙️</span>设置</div><span class="arrow">›</span></div>
+                </div>
+            </div>
+
+        </div><!-- /main-content -->
+
+        <!-- Toast -->
+        <div class="toast" id="toast"></div>
+
+        <!-- ========== 底部导航 ========== -->
+        <div class="bottom-tabs">
+            <button class="tab-item active" data-tab="0" onclick="switchTab(0)">
+                <span class="tab-icon">🏠</span>
+                <span>首页</span>
+            </button>
+            <button class="tab-item" data-tab="1" onclick="switchTab(1)">
+                <span class="tab-icon">📂</span>
+                <span>分类</span>
+            </button>
+            <button class="tab-item" data-tab="2" onclick="switchTab(2)">
+                <span class="tab-icon">🛒</span>
+                <span>购物车</span>
+                <span class="badge-num" id="cartBadge" style="display:none;">0</span>
+            </button>
+            <button class="tab-item" data-tab="3" onclick="switchTab(3)">
+                <span class="tab-icon">👤</span>
+                <span>我的</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const pages = [
+        document.getElementById('page-home'),
+        document.getElementById('page-category'),
+        document.getElementById('page-cart'),
+        document.getElementById('page-profile')
+    ];
+    const tabs = document.querySelectorAll('.tab-item');
+    let currentTab = 0;
+    let cartCount = 0;
+
+    function switchTab(index) {
+        if (index === currentTab) return;
+        pages[currentTab].classList.remove('active');
+        tabs[currentTab].classList.remove('active');
+        pages[index].classList.add('active');
+        tabs[index].classList.add('active');
+        currentTab = index;
+        document.getElementById('mainContent').scrollTop = 0;
+    }
+
+    // Category tab switching
+    document.querySelectorAll('.cat-tab').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.cat-tab').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+        });
+    });
+
+    // Toast
+    let toastTimer = null;
+    function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 1200);
+    }
+
+    // 演示购物车
+    const demoItems = [
+        { name: '云境·通天猫爬架 2.4m', price: 398, emoji: '🏯' },
+        { name: '飞碟猫窝 悬挂式太空舱', price: 158, emoji: '🛸' }
+    ];
+    let cartItems = [];
+    let cartIdCounter = 0;
+
+    function addDemoCart() {
+        cartItems = demoItems.map(item => ({
+            id: ++cartIdCounter,
+            ...item,
+            qty: 1
+        }));
+        cartCount = cartItems.length;
+        renderCart();
+        updateCartBadge();
+        showToast('🐱 已加入购物车 ~');
+    }
+
+    function renderCart() {
+        const container = document.getElementById('cart-content');
+        if (cartItems.length === 0) {
+            container.innerHTML = `
+                <div class="cart-empty">
+                    <div class="big-icon">🛒</div>
+                    <p>购物车空空的，去给毛孩子挑个礼物吧 🐱</p>
+                    <button class="btn-primary" onclick="addDemoCart()">随便加几个看看</button>
+                </div>`;
+            return;
+        }
+
+        let html = '';
+        let total = 0;
+        cartItems.forEach(item => {
+            const subtotal = item.price * item.qty;
+            total += subtotal;
+            html += `
+                <div class="cart-item" data-id="${item.id}">
+                    <div class="cart-item-img">${item.emoji}</div>
+                    <div class="cart-item-info">
+                        <h4>${item.name}</h4>
+                        <div class="price">¥${item.price}</div>
+                        <div class="cart-item-qty">
+                            <button class="qty-btn" onclick="changeQty(${item.id}, -1)">−</button>
+                            <span class="qty-num">${item.qty}</span>
+                            <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
+                        </div>
+                    </div>
+                </div>`;
+        });
+
+        html += `
+            <div class="cart-summary">
+                <div class="total">合计：<strong>¥${total}</strong></div>
+                <button class="btn-primary" onclick="showToast('🧾 结算功能开发中～')">去结算</button>
+            </div>`;
+
+        container.innerHTML = html;
+    }
+
+    function changeQty(id, delta) {
+        const item = cartItems.find(i => i.id === id);
+        if (!item) return;
+        item.qty += delta;
+        if (item.qty <= 0) {
+            cartItems = cartItems.filter(i => i.id !== id);
+        }
+        cartCount = cartItems.reduce((sum, i) => sum + i.qty, 0);
+        renderCart();
+        updateCartBadge();
+    }
+
+    function updateCartBadge() {
+        const badge = document.getElementById('cartBadge');
+        if (cartCount > 0) {
+            badge.style.display = 'flex';
+            badge.textContent = cartCount > 99 ? '99+' : cartCount;
+        } else {
+            badge.style.display = 'none';
+        }
+    }
+
+    // 分类标签页tab切换时的分类功能 - 顺便让分类tab切换也模拟一下
+    // 已经实现了
+
+    // 键盘快捷键（桌面调试用）
+    document.addEventListener('keydown', (e) => {
+        if (e.key >= '1' && e.key <= '4') {
+            switchTab(parseInt(e.key) - 1);
+            showToast(`切换到 ${['首页','分类','购物车','我的'][parseInt(e.key)-1]}`);
+        }
+    });
+</script>
+
+</body>
+</html>
